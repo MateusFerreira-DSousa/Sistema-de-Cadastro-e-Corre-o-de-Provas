@@ -1,0 +1,118 @@
+/* =========================================
+   SKELETON DE TRANSIÇÃO ENTRE ABAS
+   ========================================= */
+.apta-skeleton-ativo {
+    position: relative;
+}
+
+/* Preserva a altura original e oculta apenas o conteúdo da aba. */
+.apta-skeleton-ativo > :not(.apta-skeleton-camada) {
+    visibility: hidden;
+}
+
+.apta-skeleton-camada {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: inherit;
+    background-color: #ffffff;
+    pointer-events: auto;
+    box-sizing: border-box;
+}
+
+/* Blocos neutros com brilho suave, seguindo a paleta do Apta. */
+.apta-skeleton-bloco {
+    flex-shrink: 0;
+    min-width: 0;
+    border-radius: 8px;
+    background: linear-gradient(
+        100deg,
+        #e8edf5 20%,
+        #f5f7fb 45%,
+        #e8edf5 70%
+    );
+    background-size: 220% 100%;
+    animation: apta-skeleton-brilho 1.1s ease-in-out infinite;
+}
+
+.apta-skeleton-titulo {
+    width: min(240px, 75%);
+    height: 24px;
+}
+
+.apta-skeleton-subtitulo {
+    width: min(380px, 85%);
+    height: 12px;
+}
+
+.apta-skeleton-grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.apta-skeleton-grade .apta-skeleton-bloco {
+    height: 38px;
+}
+
+.apta-skeleton-indicadores .apta-skeleton-bloco {
+    height: 76px;
+}
+
+.apta-skeleton-formulario {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.apta-skeleton-formulario .apta-skeleton-bloco:last-child {
+    grid-column: 1 / -1;
+}
+
+.apta-skeleton-linhas {
+    display: grid;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.apta-skeleton-linhas .apta-skeleton-bloco {
+    width: 100%;
+    height: 32px;
+}
+
+@keyframes apta-skeleton-brilho {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: -100% 0;
+    }
+}
+
+/* Mantém a interface acessível e compacta em telas menores. */
+@media (max-width: 600px) {
+    .apta-skeleton-camada {
+        padding: 16px;
+        gap: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .apta-skeleton-bloco {
+        animation: none;
+    }
+}
+
+@media print {
+    .apta-skeleton-camada {
+        display: none !important;
+    }
+
+    .apta-skeleton-ativo > :not(.apta-skeleton-camada) {
+        visibility: visible;
+    }
+}
