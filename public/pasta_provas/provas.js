@@ -22,7 +22,12 @@ let provas = [];
 // Permissão de edição definida pela sessão autenticada.
 let podeEditar = false;
 
+// A tabela permanece protegida durante a atualização dos dados.
 async function carregarProvas() {
+    return comSkeleton(['.provas-table-wrap'], consultarProvas);
+}
+
+async function consultarProvas() {
     provas = await api('/api/provas');
     document.getElementById('lista-provas').innerHTML = provas.map((p) => `
         <tr>
@@ -62,8 +67,13 @@ function verResultados(id) {
     mostrarSecao('sec-resultados');
 }
 
+// Exibe carregamento real ao consultar os resultados de uma avaliação.
 async function carregarResultados(id) {
     if (!id) return;
+    return comSkeleton(['#sec-resultados'], () => consultarResultados(id));
+}
+
+async function consultarResultados(id) {
     const { alunos } = await api(`/api/resultados?prova=${id}`);
     const enviadas = alunos.filter((a) => a.enviada_em);
     const media = enviadas.reduce((soma, a) => soma + a.nota, 0) / enviadas.length;
@@ -190,7 +200,8 @@ formProva.addEventListener('submit', async (evento) => {
     }
 });
 
-exigirPapel('professor', 'superadmin').then(async (eu) => {
+comSkeleton(['.provas-header', '#sec-provas'], async () => {
+    const eu = await exigirPapel('professor', 'superadmin');
     document.getElementById('link-admin').hidden = eu.role !== 'superadmin';
     document.getElementById('titulo-lista').textContent = eu.role === 'superadmin' ? 'Todas as provas' : 'Minhas provas';
     podeEditar = eu.role === 'professor';
@@ -203,7 +214,9 @@ exigirPapel('professor', 'superadmin').then(async (eu) => {
         document.getElementById('idTurma').innerHTML += turmas.map((t) => `<option>${esc(t)}</option>`).join('');
     }
     await carregarProvas();
-    carregarResultados(document.getElementById('selectProva').value);
+    await carregarResultados(document.getElementById('selectProva').value);
+}).catch((erro) => {
+    alert(erro.message);
 });
 
 // Trata ações de linhas e questões criadas dinamicamente.

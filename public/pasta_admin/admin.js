@@ -58,7 +58,12 @@ function renderizar() {
 }
 
 /* Consulta os usuários e calcula os indicadores reais do painel. */
+// Mantém a lista e os indicadores em carregamento durante a consulta.
 async function carregar() {
+    return comSkeleton(['.stats', '#usuarios'], consultarUsuarios);
+}
+
+async function consultarUsuarios() {
     const erroLista = document.getElementById('erro-lista');
     try {
         usuarios = await api('/api/usuarios');
@@ -200,4 +205,5 @@ formCredenciais.addEventListener('submit', async (evento) => {
     }
 });
 
-iniciar();
+// Carregamento inicial inclui o cabeçalho e todos os blocos administrativos.
+comSkeleton(['.topbar', '#visao-geral'], iniciar);

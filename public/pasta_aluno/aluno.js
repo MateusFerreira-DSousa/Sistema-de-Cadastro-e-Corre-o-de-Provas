@@ -351,7 +351,9 @@ document.getElementById('botao-sair').addEventListener('click', async () => {
     sair();
 });
 
-exigirPapel('aluno').then(async (eu) => {
+// Anima apenas a chegada ao portal, sem afetar a prova ou a atualização periódica.
+comSkeleton(['.aluno-header', '#sec-lista'], async () => {
+    const eu = await exigirPapel('aluno');
     document.getElementById('turma-aluno').textContent = eu.turma || 'Turma não informada';
     document.getElementById('avatar-aluno').textContent = (eu.nome || 'E').trim().charAt(0).toUpperCase();
     await carregarProvas();

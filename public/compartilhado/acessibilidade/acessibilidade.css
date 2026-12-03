@@ -1,0 +1,265 @@
+/* Acessibilidade compartilhada: não modifica a folha impressa. */
+@media screen {
+    html.apta-ampliar body {
+        zoom: var(--apta-escala, 1);
+    }
+
+    html.apta-espacamento body :is(p, li, label, h1, h2, h3, td, th, input, textarea, select, button, a) {
+        line-height: 1.65 !important;
+        letter-spacing: 0.06em !important;
+        word-spacing: 0.12em !important;
+    }
+
+    html.apta-espacamento body :is(input, select, button) {
+        min-height: 44px;
+    }
+
+    html.apta-leitura body :not(svg, svg *, code, pre) {
+        font-family: Arial, Verdana, sans-serif !important;
+    }
+
+    html.apta-links body a {
+        text-decoration: underline !important;
+        text-underline-offset: 3px;
+        font-weight: 700;
+    }
+
+    /* Alto contraste sem inverter imagens ou gráficos. */
+    html.apta-contraste {
+        color-scheme: dark;
+        background: #111 !important;
+        --blue: #ffdf55;
+        --muted: #fff;
+        --line: #fff;
+    }
+
+    html.apta-contraste body,
+    html.apta-contraste body :where(header, footer, aside, main, section, article, div, form, fieldset, table, tr, td, th, dialog, nav, ul, li, label, p, span, strong, small, h1, h2, h3, legend, a, button, input, textarea, select, option) {
+        color: #fff !important;
+        background-color: #111 !important;
+        background-image: none !important;
+        border-color: #bcbcbc !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    html.apta-contraste body :is(a, button, input, textarea, select) {
+        color: #ffdf55 !important;
+        border-color: #ffdf55 !important;
+    }
+
+    html.apta-contraste body :is(input, textarea, select, button) {
+        outline: 1px solid #bcbcbc;
+    }
+
+    html.apta-contraste body ::placeholder {
+        color: #e5e5e5 !important;
+        opacity: 1;
+    }
+
+    html.apta-contraste body :is(.active, .ativo, [aria-pressed="true"], [aria-selected="true"]) {
+        outline: 2px solid #ffdf55;
+        outline-offset: -2px;
+    }
+
+    html.apta-contraste body :focus-visible {
+        outline: 3px solid #ffdf55 !important;
+        outline-offset: 3px;
+    }
+
+    /* Cursor de alto contraste, inclusive sobre botões e links. */
+    html.apta-cursor body,
+    html.apta-cursor body * {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M3 2L3 32L12 24L19 37L25 34L18 21L31 20Z' fill='white' stroke='black' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto !important;
+    }
+
+    html.apta-reduzir *,
+    html.apta-reduzir *::before,
+    html.apta-reduzir *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Menu fixo, com rolagem própria em telas pequenas. */
+#apta-acessibilidade {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 1000;
+    font-family: Inter, 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
+    color: #17243b;
+    line-height: 1.4;
+}
+
+#apta-acessibilidade *,
+#apta-acessibilidade *::before,
+#apta-acessibilidade *::after {
+    box-sizing: border-box;
+}
+
+#apta-acessibilidade [hidden] {
+    display: none !important;
+}
+
+#apta-acessibilidade button {
+    font: inherit;
+    cursor: pointer;
+}
+
+#apta-acessibilidade button:focus-visible {
+    outline: 3px solid #2459d5;
+    outline-offset: 3px;
+}
+
+#apta-acessibilidade .apta-a11y-abrir {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid #1745aa;
+    border-radius: 50%;
+    color: #fff;
+    background: #2459d5;
+    box-shadow: 0 5px 16px #17243b25;
+    margin-left: auto;
+}
+
+#apta-acessibilidade svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#apta-acessibilidade .apta-a11y-painel {
+    width: min(340px, calc(100vw / var(--apta-escala, 1) - 36px));
+    max-height: calc(100dvh / var(--apta-escala, 1) - 92px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 16px;
+    margin-bottom: 10px;
+    border: 1px solid #dbe3ef;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 36px #17243b25;
+}
+
+.apta-a11y-topo,
+.apta-a11y-escala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#apta-acessibilidade h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+#apta-acessibilidade p {
+    margin: 8px 0 14px;
+    color: #52617a;
+    font-size: 13px;
+}
+
+.apta-a11y-fechar,
+.apta-a11y-escala button {
+    min-width: 36px;
+    min-height: 36px;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+    background: #fff;
+    color: #17243b;
+}
+
+.apta-a11y-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+}
+
+#apta-acessibilidade .apta-a11y-opcao,
+#apta-acessibilidade .apta-a11y-reset {
+    min-height: 44px;
+    padding: 9px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    color: #334155;
+    background: #f8fafc;
+    text-align: left;
+}
+
+#apta-acessibilidade .apta-a11y-opcao[aria-pressed="true"] {
+    border-color: #2459d5;
+    color: #1745aa;
+    background: #eaf1ff;
+    font-weight: 700;
+}
+
+#apta-acessibilidade .apta-a11y-reset {
+    width: 100%;
+    text-align: center;
+}
+
+#apta-acessibilidade button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+@media print {
+    #apta-acessibilidade {
+        display: none !important;
+    }
+}
+
+/* =========================================
+   ANIMAÇÃO DO BOTÃO FECHAR
+   Menu de acessibilidade
+   ========================================= */
+
+.apta-a11y-fechar {
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Efeito ao passar o mouse sobre o botão */
+.apta-a11y-fechar:hover {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #dc2626;
+    transform: scale(1.06);
+}
+
+/* Efeito ao pressionar o botão */
+.apta-a11y-fechar:active {
+    transform: scale(0.95);
+}
+
+/* Respeita a preferência por movimentos reduzidos */
+@media (prefers-reduced-motion: reduce) {
+    .apta-a11y-fechar {
+        transition: none;
+        transform: none;
+    }
+
+    .apta-a11y-fechar:hover,
+    .apta-a11y-fechar:active {
+        transform: none;
+    }
+}

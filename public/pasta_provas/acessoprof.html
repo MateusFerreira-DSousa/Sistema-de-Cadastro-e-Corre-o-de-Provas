@@ -11,12 +11,22 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Estilo compartilhado dos seletores do Apta -->
     <link rel="stylesheet" href="/compartilhado/select.css">
+    <!-- Estilos das transições e carregamentos dos painéis. -->
+    <link rel="stylesheet" href="/compartilhado/skeleton.css">
+    <!-- Identidade visual única dos painéis do Apta. -->
+    <link rel="stylesheet" href="/compartilhado/marca.css">
+    <!-- Recursos compartilhados de acessibilidade. -->
+    <link rel="stylesheet" href="/compartilhado/acessibilidade/acessibilidade.css">
+    <script src="/compartilhado/acessibilidade/acessibilidade.js"></script>
 </head>
 <body class="dashboard-page apta-provas">
 
     <!-- Navegação fixa com identidade visual do Apta. -->
     <aside class="sidebar-menu provas-sidebar">
-        <a class="provas-brand" href="/pasta_inicio/index.html"><span>A</span> apta.</a>
+        <a class="apta-marca" href="/pasta_inicio/index.html">
+            <span class="apta-marca-simbolo" aria-hidden="true">A</span>
+            <strong class="apta-marca-texto">apta<span class="apta-marca-ponto">.</span></strong>
+        </a>
         <p class="provas-nav-label">AVALIAÇÕES</p>
         <nav class="menu-nav">
             <button type="button" class="menu-btn active" data-secao="sec-provas">
