@@ -27,6 +27,7 @@ async function carregarProvas() {
     return comSkeleton(['.provas-table-wrap'], consultarProvas);
 }
 
+// Renderiza a lista e atualiza as opções de resultados.
 async function consultarProvas() {
     provas = await api('/api/provas');
     document.getElementById('lista-provas').innerHTML = provas.map((p) => `
@@ -49,18 +50,21 @@ async function consultarProvas() {
         `<option value="${p.id}">${esc(p.titulo)} — ${esc(p.turma)} (${dataBr(p.data)})</option>`).join('');
 }
 
+// Solicita confirmação antes de excluir a avaliação e seus registros.
 async function excluirProva(id) {
     if (!podeEditar) return;
     const prova = provas.find((p) => p.id === id);
     if (!confirm(`Excluir a prova "${prova.titulo}"? As respostas e notas dos alunos também serão apagadas.`)) return;
     try {
         await api('/api/provas/excluir', { id });
-        carregarProvas();
+        await carregarProvas();
+        await carregarResultados(document.getElementById('selectProva').value);
     } catch (erro) {
         alert(erro.message);
     }
 }
 
+// Seleciona a avaliação e abre sua seção de resultados.
 function verResultados(id) {
     document.getElementById('selectProva').value = id;
     carregarResultados(id);
@@ -69,10 +73,16 @@ function verResultados(id) {
 
 // Exibe carregamento real ao consultar os resultados de uma avaliação.
 async function carregarResultados(id) {
-    if (!id) return;
+    if (!id) {
+        document.getElementById('media').textContent = '—';
+        document.getElementById('enviadas').textContent = '0';
+        document.getElementById('lista-resultados').textContent = '';
+        return;
+    }
     return comSkeleton(['#sec-resultados'], () => consultarResultados(id));
 }
 
+// Consulta os alunos e calcula os indicadores de desempenho.
 async function consultarResultados(id) {
     const { alunos } = await api(`/api/resultados?prova=${id}`);
     const enviadas = alunos.filter((a) => a.enviada_em);
@@ -118,6 +128,7 @@ function adicionarQuestao(questao) {
     numerarQuestoes();
 }
 
+// Renumera as questões após inclusão ou remoção.
 function numerarQuestoes() {
     document.querySelectorAll('.questao-bloco legend').forEach((legenda, i) => { legenda.textContent = `Questão ${i + 1}`; });
 }
@@ -141,6 +152,7 @@ function abrirNovaProva(limpar = false) {
     mostrarSecao('sec-nova-prova');
 }
 
+// Alterna os controles entre criação e edição restrita ao gabarito.
 function ajustarModoEdicao(editando, soGabarito) {
     document.getElementById('titulo-form-prova').textContent = editando ? 'Editar prova' : 'Nova prova';
     document.getElementById('botao-cancelar-edicao').hidden = !editando;
@@ -149,6 +161,7 @@ function ajustarModoEdicao(editando, soGabarito) {
     document.querySelectorAll('.botao-remover').forEach((botao) => { botao.hidden = soGabarito; });
 }
 
+// Carrega a avaliação existente sem modificar seu conteúdo no banco.
 async function editarProva(id) {
     if (!podeEditar) return;
     let prova;
@@ -156,6 +169,10 @@ async function editarProva(id) {
         prova = await api(`/api/prova?id=${id}`);
     } catch (erro) {
         return alert(erro.message);
+    }
+    if (prova.emAndamento) {
+        alert('Há uma avaliação em andamento. Aguarde o encerramento.');
+        return;
     }
     provaEditando = id;
     for (const campo of ['titulo', 'turma', 'data', 'hora_inicio', 'hora_fim']) formProva.elements[campo].value = prova[campo];
@@ -182,6 +199,9 @@ formProva.addEventListener('submit', async (evento) => {
         correta: bloco.querySelector('input[type="radio"]:checked')?.value,
         id: Number(bloco.dataset.id) || undefined,
     }));
+    const botaoSalvar = formProva.querySelector('button[type="submit"]');
+    if (botaoSalvar.disabled) return;
+    botaoSalvar.disabled = true;
     try {
         if (provaEditando) {
             const { soGabarito } = await api('/api/provas/editar', { id: provaEditando, ...prova });
@@ -197,12 +217,19 @@ formProva.addEventListener('submit', async (evento) => {
         carregarProvas();
     } catch (erro) {
         mostrarMensagem(mensagem, erro.message);
+    } finally {
+        botaoSalvar.disabled = false;
     }
 });
 
 comSkeleton(['.provas-header', '#sec-provas'], async () => {
     const eu = await exigirPapel('professor', 'superadmin');
+    // Identifica a navegação administrativa sem afetar o professor.
+    document.body.classList.toggle('contexto-administrador', eu.role === 'superadmin');
     document.getElementById('link-admin').hidden = eu.role !== 'superadmin';
+    if (eu.role === 'superadmin') {
+        document.querySelector('.apta-marca').href = PAGINA_INICIAL.superadmin;
+    }
     document.getElementById('titulo-lista').textContent = eu.role === 'superadmin' ? 'Todas as provas' : 'Minhas provas';
     podeEditar = eu.role === 'professor';
     document.querySelectorAll('[data-professor]').forEach((elemento) => {

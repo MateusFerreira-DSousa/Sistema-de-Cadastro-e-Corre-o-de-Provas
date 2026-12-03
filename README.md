@@ -213,3 +213,9 @@ Atalhos deliberados no código estão marcados com comentários `ponytail:`, que
 ## Organização das interfaces
 
 Os arquivos de cada tela estão em `public/pasta_inicio`, `pasta_login`, `pasta_admin`, `pasta_provas`, `pasta_aluno`, `pasta_impressao` e `pasta_senha`. Estilos e funções comuns ficam em `public/compartilhado`. O servidor continua na raiz e o banco local permanece em `data/` (não versionado). Inicie com `npm start`.
+
+## Documentação técnica
+
+- [Revisão técnica](docs/REVISAO-TECNICA.md)
+- [Arquitetura e manutenção](docs/ARQUITETURA.md)
+- [Testes e roteiro de validação](docs/TESTES.md)

@@ -144,6 +144,10 @@ function baixarWord() {
 /* =========================================
    EVENTOS DE INTERAÇÃO
    ========================================= */
+// Impede ações antes da chegada dos dados da avaliação.
+for (const controle of [campoGabarito, botaoImprimir, botaoWord]) {
+    controle.disabled = true;
+}
 campoGabarito.addEventListener('change', montarFolha);
 botaoImprimir.addEventListener('click', () => window.print());
 botaoWord.addEventListener('click', baixarWord);
@@ -164,6 +168,9 @@ exigirPapel('professor', 'superadmin').then(async (usuario) => {
 
         montarResumoVisual();
         montarFolha();
+        for (const controle of [campoGabarito, botaoImprimir, botaoWord]) {
+            controle.disabled = false;
+        }
     } catch (erro) {
         mostrarMensagem(caixaMensagem, erro.message);
     }

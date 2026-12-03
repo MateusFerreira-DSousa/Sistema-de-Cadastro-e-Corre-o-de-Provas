@@ -25,6 +25,14 @@ if (saudacoesPorPerfil.has(perfilSelecionado)) {
     tituloLogin.textContent = saudacoesPorPerfil.get(perfilSelecionado);
 }
 
+/* Oculta a orientação de acesso apenas no login administrativo.
+   O perfil da URL não concede permissões de administrador. */
+const orientacaoAcesso = document.getElementById('orientacao-acesso');
+
+if (perfilSelecionado === 'administrador') {
+    orientacaoAcesso.hidden = true;
+}
+
 /* Alterna a visibilidade da senha sem modificar seu conteúdo. */
 mostrarSenha.addEventListener('change', () => {
     campoSenha.type = mostrarSenha.checked

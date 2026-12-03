@@ -12,12 +12,16 @@
         ['cursor', 'Cursor ampliado']
     ];
 
+    // Retorna as preferências iniciais.
+
     function padrao() {
         return {
             escala: 100,
             ativos: []
         };
     }
+
+    // Recupera preferências armazenadas no navegador.
 
     function carregar() {
         try {
@@ -36,6 +40,7 @@
     const raiz = document.documentElement;
 
     /* Aplica as preferências antes de montar o menu. */
+    // Aplica as configurações visuais à página.
     function aplicar() {
         raiz.classList.toggle('apta-ampliar', estado.escala !== 100);
         raiz.style.setProperty('--apta-escala', String(estado.escala / 100));
@@ -46,6 +51,8 @@
     }
 
     aplicar();
+
+    // Cria os controles acessíveis do menu.
 
     function montar() {
         if (document.getElementById('apta-acessibilidade')) {
@@ -101,6 +108,8 @@
             botoes.set(id, botao);
         }
 
+        // Sincroniza controles e preferências persistidas.
+
         function atualizar(salvar = true) {
             aplicar();
             menu.querySelector('output').textContent = `${estado.escala}%`;
@@ -119,6 +128,8 @@
                 }
             }
         }
+
+        // Abre ou fecha o painel e gerencia o foco.
 
         function alternar(aberto, devolverFoco = true) {
             painel.hidden = !aberto;

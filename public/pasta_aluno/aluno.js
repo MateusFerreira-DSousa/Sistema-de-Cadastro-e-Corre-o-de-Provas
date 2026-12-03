@@ -26,6 +26,7 @@ function fecharModal(resultado = false) {
     }
 }
 
+// Exibe a confirmação ou o aviso e resolve a escolha do estudante.
 function abrirModal({ titulo, texto, confirmar, cancelar, total = 0, marcadas = 0 }) {
     fecharModal();
     document.getElementById('modal-titulo').textContent = titulo;
@@ -76,6 +77,7 @@ let vigilancia = null;
 let usouTelaCheia = false;
 let ultimoAviso = 0;
 
+// Envia um evento de foco e interpreta cancelamento ou advertência.
 async function registrarFoco(evento, id) {
     const estado = await api('/api/aluno/foco', { provaId: id, evento });
     if (provaAtual !== id) return;
@@ -163,7 +165,8 @@ window.addEventListener('beforeunload', (evento) => {
     }
 });
 
-document.querySelector('.aluno-marca').addEventListener('click', (evento) => {
+// A marca compartilhada substituiu a antiga classe aluno-marca.
+document.querySelector('.apta-marca, .aluno-marca')?.addEventListener('click', (evento) => {
     if (provaAtual !== null) {
         evento.preventDefault();
     }
@@ -172,6 +175,7 @@ document.querySelector('.aluno-marca').addEventListener('click', (evento) => {
 // Mantém a lista e os indicadores sincronizados com o servidor.
 let avaliacoes = [];
 
+// Renderiza os indicadores e os cartões conforme o filtro selecionado.
 function renderizarAvaliacoes() {
     const filtro = document.getElementById('filtro-avaliacoes').value;
     const estados = {
@@ -203,6 +207,7 @@ function renderizarAvaliacoes() {
     `).join('') || `<div class="aluno-vazio">${avaliacoes.length ? 'Nenhuma avaliação nesta situação.' : 'Nenhuma avaliação cadastrada para sua turma.'}</div>`;
 }
 
+// Atualiza as avaliações autorizadas para a turma.
 async function carregarProvas() {
     avaliacoes = await api('/api/aluno/provas');
     renderizarAvaliacoes();
@@ -219,6 +224,7 @@ document.getElementById('menu-avaliacoes').addEventListener('click', () => {
     mostrarSecao('sec-lista');
 });
 
+// Carrega questões, inicia monitoramento e cronômetro.
 async function abrirProva(id) {
   const mensagemLista = document.getElementById('mensagem-lista');
   let prova;
@@ -261,7 +267,7 @@ async function abrirProva(id) {
   const atualizar = () => {
     const restante = prova.fim - (Date.now() + diferenca);
     if (restante <= 0) {
-      clearInterval(relogio);
+      // Continua tentando o envio enquanto a sessão ainda estiver aberta.
       timer.textContent = 'Tempo esgotado';
       enviarProva(true);
       return;
@@ -273,8 +279,8 @@ async function abrirProva(id) {
   atualizar();
 }
 
-// ponytail: respostas ficam só na tela até o envio; recarregar a página perde as marcações.
-// Se isso virar problema, salvar cada clique no servidor (autosave) como no handoff.
+// Envia as respostas marcadas, após confirmação quando manual.
+// As respostas permanecem apenas na página até o envio; não há autosave.
 async function enviarProva(automatico) {
   if (enviando || provaAtual === null) {
     return;

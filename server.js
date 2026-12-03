@@ -85,6 +85,7 @@ db.exec(`CREATE TABLE IF NOT EXISTS controle_avaliacao (
   PRIMARY KEY (prova_id, aluno_id)
 )`);
 
+// Registra a tentativa cancelada e encerra seu monitoramento.
 function cancelarAvaliacao(provaId, alunoId, motivo) {
   db.prepare(`INSERT OR IGNORE INTO tentativas
     (prova_id, aluno_id, enviada_em, nota, cancelamento)
@@ -102,6 +103,7 @@ function verificarAusencias() {
 }
 setInterval(verificarAusencias, 250).unref();
 
+// Executa operações atômicas, revertendo alterações em caso de erro.
 function transacao(fn) {
   db.exec('BEGIN');
   try {
@@ -121,10 +123,12 @@ const NOTA_SQL = `ROUND(10.0 * (SELECT COUNT(*) FROM respostas r JOIN questoes q
   / (SELECT COUNT(*) FROM questoes WHERE prova_id = tentativas.prova_id), 1)`;
 
 // ---------- Senhas (scrypt + salt) ----------
+// Gera um hash individual com salt aleatório para cada senha.
 function gerarHash(senha) {
   const salt = randomBytes(16);
   return `${salt.toString('hex')}:${scryptSync(senha, salt, 64).toString('hex')}`;
 }
+// Compara o hash calculado com o armazenado em tempo constante.
 function senhaConfere(senha, guardado) {
   const [salt, hash] = guardado.split(':');
   return timingSafeEqual(scryptSync(senha, Buffer.from(salt, 'hex'), 64), Buffer.from(hash, 'hex'));
@@ -151,11 +155,13 @@ class ErroHttp extends Error {
 const falha = (status, mensagem) => { throw new ErroHttp(status, mensagem); };
 const texto = (valor) => String(valor ?? '').trim();
 
+// Serializa a resposta HTTP da API em JSON.
 function enviar(res, status, dados) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
   res.end(JSON.stringify(dados));
 }
 
+// Limita e interpreta o corpo JSON das requisições.
 async function lerJson(req) {
   // Exigir JSON força preflight CORS: outro site não consegue postar aqui pelo navegador do usuário.
   if (!req.headers['content-type']?.startsWith('application/json')) falha(415, 'Envie os dados em JSON.');
@@ -169,6 +175,7 @@ async function lerJson(req) {
 
 const tokenDa = (req) => /(?:^|;\s*)sessao=([^;]+)/.exec(req.headers.cookie ?? '')?.[1];
 
+// Identifica o usuário por uma sessão válida no banco.
 function usuarioDa(req) {
   const token = tokenDa(req);
   if (!token) return null;
@@ -176,11 +183,13 @@ function usuarioDa(req) {
     WHERE s.token = ? AND s.expira_em > ?`).get(token, Date.now()) ?? null;
 }
 
+// Restringe a consulta ao autor da prova ou administrador.
 function provaDoProfessor(id, usuario) {
   return db.prepare("SELECT * FROM provas WHERE id = ? AND (? = 'superadmin' OR professor_id = ?)")
     .get(Number(id), usuario.role, usuario.id) ?? falha(404, 'Prova não encontrada.');
 }
 
+// Restringe a consulta à turma do estudante autenticado.
 function provaDoAluno(id, usuario) {
   return db.prepare('SELECT * FROM provas WHERE id = ? AND turma = ?')
     .get(Number(id), usuario.turma) ?? falha(404, 'Prova não encontrada.');
@@ -195,6 +204,13 @@ function validarProva(corpo) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !/^\d{2}:\d{2}$/.test(hora_inicio) || !/^\d{2}:\d{2}$/.test(hora_fim)) {
     falha(400, 'Data ou horário inválido.');
   }
+  // Rejeita datas inexistentes e horários fora do calendário.
+  const dia = new Date(`${data}T00:00:00Z`);
+  if (!Number.isFinite(dia.getTime()) || dia.toISOString().slice(0, 10) !== data
+      || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora_inicio)
+      || !/^([01]\d|2[0-3]):[0-5]\d$/.test(hora_fim)) {
+    falha(400, 'Data ou horário inválido.');
+  }
   if (hora_fim <= hora_inicio) falha(400, 'O horário de fim precisa ser depois do início.');
   const questoes = Array.isArray(corpo.questoes) ? corpo.questoes : [];
   if (!questoes.length) falha(400, 'Adicione pelo menos uma questão.');
@@ -206,6 +222,7 @@ function validarProva(corpo) {
   return { titulo, turma, data, hora_inicio, hora_fim, questoes };
 }
 
+// Insere questões e alternativas mantendo a ordem original.
 function inserirQuestoes(provaId, questoes) {
   const inserir = db.prepare(`INSERT INTO questoes (prova_id, ordem, enunciado, alt_a, alt_b, alt_c, alt_d, alt_e, correta)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -269,7 +286,8 @@ const rotas = {
       const nome = texto(corpo.nome), login = texto(corpo.login), senha = String(corpo.senha ?? '');
       const role = corpo.role, turma = texto(corpo.turma);
       if (!nome || !login) falha(400, 'Preencha nome e login.');
-      if (senha.length < 8) falha(400, 'A senha precisa ter pelo menos 8 caracteres.');
+      if (senha.length < 8 || senha.length > 128) falha(400, 'A senha precisa ter entre 8 e 128 caracteres.');
+      if (login.length > 254) falha(400, 'Login longo demais.');
       if (!['professor', 'aluno'].includes(role)) falha(400, 'Escolha professor ou aluno.');
       if (role === 'aluno' && !TURMAS.includes(turma)) falha(400, 'Escolha uma turma válida.');
       try {
@@ -367,7 +385,9 @@ const rotas = {
       const enviadas = db.prepare('SELECT COUNT(*) AS n FROM tentativas WHERE prova_id = ?').get(prova.id).n;
       const questoes = db.prepare('SELECT * FROM questoes WHERE prova_id = ? ORDER BY ordem').all(prova.id)
         .map((q) => ({ id: q.id, enunciado: q.enunciado, alternativas: [q.alt_a, q.alt_b, q.alt_c, q.alt_d, q.alt_e], correta: q.correta }));
-      return { ...prova, enviadas, questoes };
+      const emAndamento = !!db.prepare('SELECT 1 FROM controle_avaliacao WHERE prova_id = ?').get(prova.id)
+        && Date.now() < paraEpoch(prova.data, prova.hora_fim) + TOLERANCIA_ENVIO;
+      return { ...prova, enviadas, emAndamento, questoes };
     },
   },
 
@@ -375,6 +395,11 @@ const rotas = {
     roles: EDITORES_PROVA,
     fn({ corpo, usuario }) {
       const prova = provaDoProfessor(corpo.id, usuario);
+      // Evita invalidar questões que já foram entregues ao navegador de um aluno.
+      if (Date.now() < paraEpoch(prova.data, prova.hora_fim) + TOLERANCIA_ENVIO
+          && db.prepare('SELECT 1 FROM controle_avaliacao WHERE prova_id = ?').get(prova.id)) {
+        falha(409, 'Há uma avaliação em andamento. Aguarde o encerramento.');
+      }
 
       // Algum aluno já enviou: só o gabarito pode mudar, e as notas são recalculadas.
       if (db.prepare('SELECT 1 FROM tentativas WHERE prova_id = ?').get(prova.id)) {
@@ -406,6 +431,11 @@ const rotas = {
     roles: EDITORES_PROVA,
     fn({ corpo, usuario }) {
       const prova = provaDoProfessor(corpo.id, usuario);
+      // Evita invalidar questões que já foram entregues ao navegador de um aluno.
+      if (Date.now() < paraEpoch(prova.data, prova.hora_fim) + TOLERANCIA_ENVIO
+          && db.prepare('SELECT 1 FROM controle_avaliacao WHERE prova_id = ?').get(prova.id)) {
+        falha(409, 'Há uma avaliação em andamento. Aguarde o encerramento.');
+      }
       db.prepare('DELETE FROM provas WHERE id = ?').run(prova.id);
     },
   },
@@ -476,6 +506,7 @@ const rotas = {
       verificarAusencias();
       const tentativa = () => db.prepare('SELECT cancelamento FROM tentativas WHERE prova_id = ? AND aluno_id = ?').get(prova.id, usuario.id);
       if (tentativa()) return { cancelamento: tentativa().cancelamento, finalizada: true };
+      if (!['saida', 'retorno'].includes(corpo.evento)) falha(400, 'Evento inválido.');
       const controle = db.prepare('SELECT * FROM controle_avaliacao WHERE prova_id = ? AND aluno_id = ?').get(prova.id, usuario.id);
       if (!controle) falha(409, 'Avaliação não iniciada.');
       if (corpo.evento === 'saida' && controle.fora_desde === null) {
@@ -503,8 +534,11 @@ const rotas = {
       }
       verificarAusencias();
       const controle = db.prepare('SELECT fora_desde FROM controle_avaliacao WHERE prova_id = ? AND aluno_id = ?').get(prova.id, usuario.id);
-      if (controle?.fora_desde != null) falha(409, 'Retorne à tela da avaliação antes de enviar.');
+      if (db.prepare('SELECT 1 FROM tentativas WHERE prova_id = ? AND aluno_id = ?').get(prova.id, usuario.id)) falha(409, 'Avaliação já finalizada.');
+      if (!controle) falha(409, 'Avaliação não iniciada.');
+      if (controle.fora_desde != null) falha(409, 'Retorne à tela da avaliação antes de enviar.');
       const respostas = corpo.respostas ?? {};
+      if (typeof respostas !== 'object' || Array.isArray(respostas)) falha(400, 'Respostas inválidas.');
       const questoes = db.prepare('SELECT id FROM questoes WHERE prova_id = ?').all(prova.id);
 
       transacao(() => {
@@ -539,6 +573,7 @@ const TIPOS = {
   '.ico': 'image/x-icon',
 };
 
+// Entrega arquivos públicos e mantém os endereços legados.
 async function servirArquivo(caminho, res) {
   try {
     // Mantém a página inicial e os endereços antigos compatíveis com a nova estrutura.
@@ -567,6 +602,7 @@ async function servirArquivo(caminho, res) {
 // ---------- Servidor ----------
 createServer(async (req, res) => {
   res.setHeader('X-Frame-Options', 'DENY');
+  if (req.url.startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
 

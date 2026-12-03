@@ -68,3 +68,10 @@ body .apta-marca .apta-marca-ponto {
         margin-bottom: 8px;
     }
 }
+
+/* Uniformiza somente a posição da marca durante a navegação administrativa. */
+.admin-page .sidebar,
+.apta-provas.contexto-administrador .provas-sidebar {
+    padding-left: 18px;
+    padding-right: 18px;
+}

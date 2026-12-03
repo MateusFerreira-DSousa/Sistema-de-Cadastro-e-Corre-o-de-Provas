@@ -63,6 +63,8 @@ async function carregar() {
     return comSkeleton(['.stats', '#usuarios'], consultarUsuarios);
 }
 
+// Consulta a API e atualiza a tabela e os indicadores.
+
 async function consultarUsuarios() {
     const erroLista = document.getElementById('erro-lista');
     try {
@@ -123,6 +125,7 @@ document.getElementById('sair').addEventListener('click', sair);
 document.getElementById('mostrar-senha').addEventListener('change', (evento) => {
     document.getElementById('idSenha').type = evento.target.checked ? 'text' : 'password';
 });
+// Marca o link correspondente à âncora atual.
 function atualizarMenu() {
     const destino = location.hash || '#visao-geral';
     document.querySelectorAll('.nav-link[href^="#"]').forEach((link) => {
@@ -157,6 +160,8 @@ const editarSenha = document.getElementById('editar-senha');
 const confirmarEdicao = document.getElementById('confirmar-edicao');
 const erroCredenciais = document.getElementById('erro-credenciais');
 let usuarioEditado = null;
+
+// Preenche o modal com o login atual, sem expor a senha.
 
 function abrirCredenciais(usuario) {
     usuarioEditado = usuario.id;
