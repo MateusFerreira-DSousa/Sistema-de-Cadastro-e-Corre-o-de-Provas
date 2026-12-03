@@ -34,8 +34,31 @@
         </nav>
         <p class="provas-nav-label">CONTA</p>
         <a href="/pasta_admin/admin.html" class="menu-btn" id="link-admin" hidden>Administração</a>
-        <a href="/pasta_senha/senha.html" class="menu-btn">Alterar senha</a>
-        <button type="button" class="menu-btn provas-sair" id="botao-sair">Sair</button>
+        <!-- Ações de conta exclusivas do professor neste painel. -->
+        <a
+            href="/pasta_senha/senha.html"
+            class="menu-btn"
+            data-professor
+            hidden
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="5" y="10" width="14" height="11" rx="2"/>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            Alterar senha
+        </a>
+        <button
+            type="button"
+            class="menu-btn provas-sair"
+            id="botao-sair"
+            data-professor
+            hidden
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M10 3H4v18h6m5-14 5 5-5 5m5-5H9"/>
+            </svg>
+            Sair
+        </button>
     </aside>
     <header class="dashboard-header provas-header">
         <span>Apta / Avaliações</span>
